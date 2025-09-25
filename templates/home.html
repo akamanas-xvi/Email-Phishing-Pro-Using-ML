@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard: AI Phishing Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset and Basic Setup */
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #e6edf3;
+            --border-color: #30363d;
+            --muted-text: #8b949e;
+            --green-button: #238636;
+            --green-button-hover: #2ea043;
+            --blue-accent: #58a6ff;
+            --card-bg: #161b22;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(124, 58, 237, 0.2), transparent 30%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.15), transparent 40%);
+        }
+
+        /* Header and Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            z-index: 1000;
+            transition: background-color 0.3s ease, border-bottom 0.3s ease;
+        }
+        
+        header.scrolled {
+            background-color: rgba(13, 17, 23, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem;
+        }
+        
+        .nav-links a:hover {
+            color: var(--muted-text);
+        }
+
+        .nav-buttons .btn {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-buttons .btn-signin:hover {
+            color: var(--muted-text);
+        }
+        .nav-buttons .btn-signup {
+            border-color: var(--border-color);
+        }
+
+        .nav-buttons .btn-signup:hover {
+            border-color: var(--text-color);
+        }
+        
+        .brand-name {
+            color: var(--text-color);
+            font-weight: 500;
+            font-size: 1.2rem;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        main {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            padding: 6rem 1.5rem 2rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            max-width: 800px;
+            background: linear-gradient(180deg, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--muted-text);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+        
+        /* Common styles for feature sections */
+        .feature-section {
+            padding: 5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .feature-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(180deg, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-subtitle {
+            font-size: 1.1rem;
+            color: var(--muted-text);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .analysis-container, .generator-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Input and Textarea Styles */
+        .styled-input, #email-content {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.2s ease;
+        }
+        .styled-input:focus, #email-content:focus {
+            outline: none;
+            border-color: var(--blue-accent);
+        }
+        #email-content {
+            min-height: 250px;
+            font-family: monospace;
+            resize: vertical;
+        }
+        .generator-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .generator-controls .styled-input {
+             flex-grow: 1;
+        }
+        #difficulty-select {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+
+
+        .form-button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--green-button);
+            color: white;
+            border-color: var(--green-button);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--green-button-hover);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Result and Loader Styles */
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            text-align: left;
+            line-height: 1.6;
+            display: none; /* Initially hidden */
+        }
+        .result-box h3 {
+            margin-bottom: 1rem;
+            color: var(--blue-accent);
+        }
+        .result-box ul { padding-left: 20px; }
+        .result-box li { margin-bottom: 0.5rem; }
+        #generated-email { white-space: pre-wrap; font-family: monospace; }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid var(--blue-accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            .feature-section h2 { font-size: 2rem; }
+            .subtitle, .feature-subtitle { font-size: 1rem; }
+            header { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="nav-left">
+                <span class="brand-name">PhishGuard</span>
+            </div>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="#">About</a>
+                    <a href="#analyzer">Analyzer</a>
+                    <a href="#simulator">Simulator</a>
+                    <a href="#">Contact</a>
+                </div>
+                <div class="nav-buttons">
+                    <a href="{{ url_for('login') }}" class="btn btn-signin">Sign in</a>
+                    <a href="{{ url_for('signup') }}" class="btn btn-signup">Sign up</a>
+                </div>
+                 <button class="mobile-menu-btn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg></button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Phishing Alerts: Spot It. Stop It. Stay Safe.</h1>
+        <p class="subtitle">PhishGuard helps you detect and prevent suspicious emails with AI-powered analysis and training tools.</p>
+    </main>
+    
+    <section class="feature-section" id="analyzer">
+        <h2>✨ Let Gemini Analyze a Suspicious Email</h2>
+        <p class="feature-subtitle">Paste the full content of a suspicious email below and our AI will check it for phishing signs.</p>
+        <div class="analysis-container">
+            <textarea id="email-content" placeholder="From: security@yourbank.com&#10;Subject: Urgent Action Required!&#10;..."></textarea>
+            <button id="analyze-btn" class="form-button btn-primary">Analyze Email</button>
+            <div id="analyzer-loader" class="loader"></div>
+            <div id="analysis-result" class="result-box"></div>
+        </div>
+    </section>
+
+    <section class="feature-section" id="simulator" style="background-color: var(--card-bg);">
+        <h2>✨ Phishing Email Simulator</h2>
+        <p class="feature-subtitle">Create simulated phishing emails for educational purposes. Learn to spot the signs by seeing how they're made.</p>
+        <div class="generator-container">
+            <div class="generator-controls">
+                <input type="text" id="email-topic" class="styled-input" placeholder="Enter a topic (e.g., 'package delivery')">
+                <select id="difficulty-select">
+                    <option value="Obvious">Obvious</option>
+                    <option value="Subtle">Subtle</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+            </div>
+            <button id="generate-btn" class="form-button btn-primary">Generate Email</button>
+            <div id="generator-loader" class="loader"></div>
+            <div id="generator-result" class="result-box">
+                <h3>Generated Phishing Email:</h3>
+                <pre id="generated-email"></pre>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const header = document.querySelector('header');
+            window.addEventListener('scroll', () => {
+                header.classList.toggle('scrolled', window.scrollY > 10);
+            });
+
+            // --- Generic Gemini API Call Function ---
+            async function callGemini(systemPrompt, userQuery) {
+                const apiKey = ""; // Provided by runtime
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                let retries = 3;
+                let delay = 1000;
+
+                while (retries > 0) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) {
+                            if (response.status === 429) throw new Error('Rate limited');
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            return candidate.content.parts[0].text;
+                        } else {
+                            throw new Error("Could not extract text from API response.");
+                        }
+                    } catch (error) {
+                        console.error('Error calling Gemini API:', error);
+                        retries--;
+                        if (retries === 0 || error.message !== 'Rate limited') {
+                            throw error; // Rethrow the final error
+                        }
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2; // Exponential backoff
+                    }
+                }
+                throw new Error("API call failed after multiple retries.");
+            }
+
+            // --- Feature 1: Email Analyzer ---
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const emailContent = document.getElementById('email-content');
+            const analysisResult = document.getElementById('analysis-result');
+            const analyzerLoader = document.getElementById('analyzer-loader');
+
+            analyzeBtn.addEventListener('click', async () => {
+                const emailText = emailContent.value;
+                if (!emailText.trim()) {
+                    analysisResult.style.display = 'block';
+                    analysisResult.innerHTML = '<h3>Notice</h3><p>Please paste some email content to analyze.</p>';
+                    return;
+                }
+
+                analyzerLoader.style.display = 'block';
+                analysisResult.style.display = 'none';
+                analyzeBtn.disabled = true;
+
+                try {
+                    const systemPrompt = `You are PhishGuard AI, a cybersecurity assistant specializing in detecting phishing emails. Analyze the following email content for any signs of phishing. Provide a clear verdict in a heading, for example: ### Verdict: Suspicious. Then, explain your reasoning in a concise, easy-to-understand manner, pointing out specific red flags as a bulleted list using '*'.`;
+                    const userQuery = `Analyze this email:\n\n---\n\n${emailText}`;
+                    
+                    const generatedText = await callGemini(systemPrompt, userQuery);
+                    
+                    analysisResult.innerHTML = generatedText
+                        .replace(/### (.*)/g, '<h3>$1</h3>')
+                        .replace(/\* (.*)/g, '<li>$1</li>')
+                        .replace(/\n/g, '<br>')
+                        .replace(/<br><li>/g, '<li>');
+                    analysisResult.style.display = 'block';
+
+                } catch (error) {
+                    analysisResult.innerHTML = '<h3>Error</h3><p>Sorry, an error occurred while analyzing the email. Please try again later.</p>';
+                    analysisResult.style.display = 'block';
+                } finally {
+                    analyzerLoader.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                    analysisResult.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // --- Feature 2: Phishing Simulator ---
+            const generateBtn = document.getElementById('generate-btn');
+            const emailTopic = document.getElementById('email-topic');
+            const difficultySelect = document.getElementById('difficulty-select');
+            const generatorResult = document.getElementById('generator-result');
+            const generatedEmail = document.getElementById('generated-email');
+            const generatorLoader = document.getElementById('generator-loader');
+
+            generateBtn.addEventListener('click', async () => {
+                const topic = emailTopic.value;
+                const difficulty = difficultySelect.value;
+                if (!topic.trim()) {
+                    generatorResult.style.display = 'block';
+                    generatedEmail.textContent = 'Please enter a topic for the email.';
+                    return;
+                }
+
+                generatorLoader.style.display = 'block';
+                generatorResult.style.display = 'none';
+                generateBtn.disabled = true;
+
+                try {
+                    const systemPrompt = `You are a cybersecurity educator. Your task is to generate a realistic but fake phishing email for training purposes. DO NOT include any real malicious links or code. Use placeholders like [Suspicious Link] or [Fake Attachment]. The email should be based on the user's requested topic and difficulty.`;
+                    
+                    let difficultyInstruction = '';
+                    if (difficulty === 'Obvious') {
+                        difficultyInstruction = 'Make the phishing signs very clear: include multiple typos, a generic greeting (like "Dear User"), a sense of extreme urgency, and a suspicious-looking sender address.';
+                    } else if (difficulty === 'Subtle') {
+                        difficultyInstruction = 'Make the email look more professional. Use a convincing sender address, a specific greeting if possible, correct grammar, and a plausible reason for the request. The link should look almost legitimate.';
+                    } else { // Advanced
+                        difficultyInstruction = 'Create a highly convincing spear-phishing email. It should have a professional tone, perfect grammar, and a very subtle call-to-action that creates a sense of professional obligation or curiosity. The sender should appear to be from a known, trusted entity.';
+                    }
+                    
+                    const userQuery = `Generate a phishing email about "${topic}". The difficulty level should be: ${difficulty}. ${difficultyInstruction}`;
+                    
+                    const generatedText = await callGemini(systemPrompt, userQuery);
+
+                    generatedEmail.textContent = generatedText;
+                    generatorResult.style.display = 'block';
+
+                } catch (error) {
+                     generatedEmail.textContent = 'Sorry, an error occurred while generating the email. Please try again later.';
+                     generatorResult.style.display = 'block';
+                } finally {
+                    generatorLoader.style.display = 'none';
+                    generateBtn.disabled = false;
+                    generatorResult.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
